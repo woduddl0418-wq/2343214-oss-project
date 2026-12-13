@@ -1,0 +1,46 @@
+{
+  "service": "studyflow",
+  "startedAt": "2026-12-13T07:52:48.218Z",
+  "scenario": "healthy",
+  "stages": [
+    {
+      "trafficPercent": 1,
+      "canaryRequests": 2,
+      "canaryErrors": 0,
+      "errorRatePercent": 0,
+      "maxConsecutiveHealthFailures": 0,
+      "decision": "promote",
+      "at": "2026-12-13T07:52:48.468Z"
+    },
+    {
+      "trafficPercent": 10,
+      "canaryRequests": 39,
+      "canaryErrors": 0,
+      "errorRatePercent": 0,
+      "maxConsecutiveHealthFailures": 0,
+      "decision": "promote",
+      "at": "2026-12-13T07:52:48.611Z"
+    },
+    {
+      "trafficPercent": 50,
+      "canaryRequests": 197,
+      "canaryErrors": 0,
+      "errorRatePercent": 0,
+      "maxConsecutiveHealthFailures": 0,
+      "decision": "promote",
+      "at": "2026-12-13T07:52:48.678Z"
+    },
+    {
+      "trafficPercent": 100,
+      "canaryRequests": 400,
+      "canaryErrors": 0,
+      "errorRatePercent": 0,
+      "maxConsecutiveHealthFailures": 0,
+      "decision": "complete",
+      "at": "2026-12-13T07:52:48.743Z"
+    }
+  ],
+  "result": "promoted",
+  "finalCanaryTraffic": 100,
+  "finishedAt": "2026-12-13T07:52:48.744Z"
+}

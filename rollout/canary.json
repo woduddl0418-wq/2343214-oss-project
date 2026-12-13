@@ -1,0 +1,15 @@
+{
+  "service": "studyflow",
+  "stages": [1, 10, 50, 100],
+  "requestsPerStage": 400,
+  "bakeChecks": 5,
+  "healthcheck": {
+    "path": "/healthz",
+    "maxErrorRatePercent": 2,
+    "maxConsecutiveFailures": 2
+  },
+  "rollback": {
+    "automatic": true,
+    "targetTrafficPercent": 0
+  }
+}

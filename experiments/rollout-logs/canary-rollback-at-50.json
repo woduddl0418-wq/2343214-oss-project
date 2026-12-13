@@ -1,0 +1,37 @@
+{
+  "service": "studyflow",
+  "startedAt": "2026-12-13T07:52:48.780Z",
+  "scenario": "failure injected at 50%",
+  "stages": [
+    {
+      "trafficPercent": 1,
+      "canaryRequests": 2,
+      "canaryErrors": 0,
+      "errorRatePercent": 0,
+      "maxConsecutiveHealthFailures": 0,
+      "decision": "promote",
+      "at": "2026-12-13T07:52:48.963Z"
+    },
+    {
+      "trafficPercent": 10,
+      "canaryRequests": 39,
+      "canaryErrors": 0,
+      "errorRatePercent": 0,
+      "maxConsecutiveHealthFailures": 0,
+      "decision": "promote",
+      "at": "2026-12-13T07:52:49.052Z"
+    },
+    {
+      "trafficPercent": 50,
+      "canaryRequests": 197,
+      "canaryErrors": 197,
+      "errorRatePercent": 100,
+      "maxConsecutiveHealthFailures": 5,
+      "decision": "rollback",
+      "at": "2026-12-13T07:52:49.136Z"
+    }
+  ],
+  "result": "rolled_back",
+  "finalCanaryTraffic": 0,
+  "finishedAt": "2026-12-13T07:52:49.137Z"
+}
