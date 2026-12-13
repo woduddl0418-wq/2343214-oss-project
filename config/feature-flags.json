@@ -1,0 +1,44 @@
+{
+  "flags": {
+    "dark_mode": {
+      "description": "다크 모드 UI. 환경 변수 FF_DARK_MODE 로 전역 on/off",
+      "enabled": true,
+      "defaultValue": false,
+      "rolloutPercentage": 0
+    },
+    "deadline_reminder": {
+      "description": "D-3 이내 과제 경고 배너. 베타 사용자 대상 + 25% 점진 롤아웃",
+      "enabled": true,
+      "defaultValue": false,
+      "targetUsers": ["beta-tester-1", "beta-tester-2", "professor"],
+      "excludedUsers": ["blocked-user"],
+      "rolloutPercentage": 25
+    },
+    "subject_grouping": {
+      "description": "과목별 그룹 보기. 50% 롤아웃",
+      "enabled": true,
+      "defaultValue": false,
+      "rolloutPercentage": 50
+    },
+    "export_csv": {
+      "description": "과제 목록 CSV 내보내기. 킬 스위치 테스트용으로 비활성",
+      "enabled": false,
+      "defaultValue": false,
+      "targetUsers": ["professor"],
+      "rolloutPercentage": 100
+    }
+  },
+  "experiments": {
+    "dashboard_layout": {
+      "description": "대시보드 레이아웃 A/B 테스트. A=기존 리스트, B=진행률 카드+D-day 강조",
+      "enabled": true,
+      "salt": "dashboard_layout_v1",
+      "variants": [
+        { "key": "A", "name": "control-list", "weight": 50 },
+        { "key": "B", "name": "treatment-progress-cards", "weight": 50 }
+      ],
+      "primaryMetric": "task_completed_per_user",
+      "secondaryMetrics": ["task_created_per_user", "retention_d7"]
+    }
+  }
+}
