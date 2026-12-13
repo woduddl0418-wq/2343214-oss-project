@@ -22,6 +22,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Dependabot PR 은 읽기 전용 토큰이라 프리뷰 배포 불가 → 제외
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

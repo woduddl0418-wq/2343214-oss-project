@@ -6,8 +6,10 @@
   "files": [
     "src/",
     "public/",
+    "config/",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "start": "node src/server.js",
