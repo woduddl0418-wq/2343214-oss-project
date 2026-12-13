@@ -39,3 +39,5 @@ button.ghost { background: transparent; color: var(--accent); border: 1px solid 
 .empty { color: var(--muted); }
 .debug pre { white-space: pre-wrap; font-size: 12px; }
 footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.layout-B .group-title { grid-column: 1 / -1; margin-bottom: 0; }

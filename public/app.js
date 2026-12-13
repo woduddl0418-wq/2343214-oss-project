@@ -82,6 +82,14 @@
   function on(flag) { return Boolean(state.flags[flag] && state.flags[flag].value); }
 
   // ---------- 렌더링 ----------
+  // 13주차 피드백(P06): 서버/도메인 오류 메시지를 한국어로 안내
+  var ERROR_TEXT = {
+    'title is required': '과제 제목을 입력해 주세요. (Please enter a title.)',
+    'subject is required': '과목을 입력해 주세요. (Please enter a subject.)',
+    'dueDate must be a valid date': '마감일을 선택해 주세요. (Please pick a due date.)',
+  };
+  function friendlyError(message) { return ERROR_TEXT[message] || message; }
+
   function ddayLabel(d) { return d === 0 ? 'D-Day' : d > 0 ? 'D-' + d : 'D+' + Math.abs(d); }
 
   function taskEl(task) {
@@ -115,7 +123,9 @@
     var del = document.createElement('button');
     del.className = 'ghost'; del.textContent = '삭제';
     del.setAttribute('data-testid', 'task-delete');
+    del.setAttribute('aria-label', task.title + ' 삭제'); // 13주차 피드백(P05)
     del.addEventListener('click', function () {
+      if (!window.confirm('"' + task.title + '" 과제를 삭제할까요?')) return; // 13주차 피드백(P09)
       api.remove(task.id).then(function () { track('task_deleted', {}); refresh(); });
     });
 
@@ -169,7 +179,7 @@
       track('task_created', { subject: task.subject });
       e.target.reset();
       return refresh();
-    }).catch(function (err) { $('form-error').textContent = err.message; });
+    }).catch(function (err) { $('form-error').textContent = friendlyError(err.message); });
   });
 
   $('export').addEventListener('click', function () {

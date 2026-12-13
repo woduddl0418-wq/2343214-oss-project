@@ -7,7 +7,7 @@ test('과제 등록부터 완료, 삭제까지', async ({ page }) => {
   await page.goto('/?user=beta-tester-1'); // deadline_reminder 대상 사용자
   await expect(page.getByRole('heading', { name: 'StudyFlow' })).toBeVisible();
 
-  await page.getByTestId('input-title').fill('E2E 과제');
+  await page.getByLabel('과제 제목').fill('E2E 과제'); // label 연결(접근성) 검증
   await page.getByTestId('input-subject').fill('오픈소스');
   await page.getByTestId('input-due').fill(due);
   await page.getByTestId('add-task').click();
@@ -20,7 +20,8 @@ test('과제 등록부터 완료, 삭제까지', async ({ page }) => {
   await item.getByTestId('task-toggle').check();
   await expect(page.getByTestId('completion-rate')).not.toHaveText('0%');
 
-  await page.getByTestId('task-item').filter({ hasText: 'E2E 과제' }).getByTestId('task-delete').click();
+  page.once('dialog', (dialog) => dialog.accept()); // 삭제 확인 창 승인
+  await page.getByRole('button', { name: 'E2E 과제 삭제' }).click();
   await expect(page.getByTestId('task-item').filter({ hasText: 'E2E 과제' })).toHaveCount(0);
 });
 
@@ -28,7 +29,7 @@ test('잘못된 입력은 오류 메시지를 보여준다', async ({ page }) =>
   await page.goto('/');
   await page.evaluate(() => document.getElementById('task-form').setAttribute('novalidate', ''));
   await page.getByTestId('add-task').click();
-  await expect(page.getByRole('alert')).toContainText('title');
+  await expect(page.getByRole('alert')).toContainText('과제 제목을 입력해 주세요');
 });
 
 // 실패 시 스크린샷 아티팩트 저장을 시연하기 위한 테스트.
