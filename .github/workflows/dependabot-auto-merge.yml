@@ -38,6 +38,7 @@ jobs:
       - name: Flag major updates for manual review
         if: steps.meta.outputs.update-type == 'version-update:semver-major'
         run: |
+          gh label create needs-review --color FBCA04 --description "수동 검토 필요" 2>/dev/null || true
           gh pr edit "$PR_URL" --add-label "needs-review"
           gh pr comment "$PR_URL" --body "메이저 업데이트(${{ steps.meta.outputs.dependency-names }})는 자동 머지 대상이 아닙니다. 변경 로그를 확인한 뒤 수동으로 머지해 주세요."
         env:
