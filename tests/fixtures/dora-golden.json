@@ -1,0 +1,9 @@
+{
+  "source": "metrics/events.csv",
+  "lead_time_for_changes_hours": 2.0,
+  "mttr_hours": 1.5,
+  "change_failure_rate_percent": 100.0,
+  "deployment_count_total": 1,
+  "failed_change_count": 1,
+  "notes": "Metrics are calculated from the events recorded in the CSV. Deployment frequency counts deployments in the last 7 days. Change failure rate uses changes with a recorded failure divided by the total number of deployments."
+}
