@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+dist/
+test-results/
+playwright-report/
+data/*.json
+experiments/events-live.jsonl
