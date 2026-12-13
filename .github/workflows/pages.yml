@@ -1,0 +1,59 @@
+# 10주차: GitHub Pages 프런트엔드 자동 배포 + PR 프리뷰 환경
+#  - main push  -> gh-pages 브랜치 루트에 배포 (https://woduddl0418-wq.github.io/2343214-oss-project/)
+#  - PR open/sync -> gh-pages/pr-preview/pr-<번호>/ 에 프리뷰 배포 후 PR 에 URL 코멘트
+#  - PR close   -> 프리뷰 자동 삭제
+# 최초 1회: Settings > Pages > Source = "Deploy from a branch", Branch = gh-pages / (root)
+name: Frontend deploy (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install & test
+        if: github.event.action != 'closed'
+        run: |
+          npm ci
+          npm test
+
+      - name: Build static site
+        if: github.event.action != 'closed'
+        run: npm run build:static
+        env:
+          APP_VERSION: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.sha }}
+
+      - name: Deploy production (main)
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: dist
+          branch: gh-pages
+          clean-exclude: pr-preview/
+
+      - name: Deploy PR preview
+        if: github.event_name == 'pull_request'
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: dist
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview

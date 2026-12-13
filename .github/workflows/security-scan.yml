@@ -1,0 +1,65 @@
+# 9주차: npm audit / Snyk 보안 스캔 결과를 이슈 + 리포트로 자동화
+name: Security scan
+
+on:
+  push:
+    branches: [main]
+    paths: ["package.json", "package-lock.json", ".github/workflows/security-scan.yml"]
+  schedule:
+    - cron: "0 0 * * 1" # 매주 월요일 09:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: npm audit
+        run: npm audit --json > audit.json || true
+
+      - name: Snyk test
+        if: env.SNYK_TOKEN != ''
+        run: npx --yes snyk@latest test --json > snyk.json || true
+
+      - name: Build report
+        id: report
+        run: node scripts/node/security-report.js --audit audit.json --snyk snyk.json --out security-report.md
+
+      - name: Step summary
+        run: cat security-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: |
+            security-report.md
+            audit.json
+            snyk.json
+          if-no-files-found: ignore
+
+      - name: Create or update issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create security-report --color B60205 --description "자동 보안 스캔 리포트" 2>/dev/null || true
+          TITLE="🔒 주간 보안 스캔 리포트"
+          NUMBER=$(gh issue list --label security-report --state open --json number --jq '.[0].number')
+          if [ -n "$NUMBER" ]; then
+            gh issue edit "$NUMBER" --body-file security-report.md
+            gh issue comment "$NUMBER" --body "스캔 갱신: ${RUN_URL} (high 이상: ${{ steps.report.outputs.blocking }}건)"
+          else
+            gh issue create --title "$TITLE" --label security-report --body-file security-report.md
+          fi

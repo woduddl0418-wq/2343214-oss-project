@@ -1,0 +1,45 @@
+# 9주차: Dependabot 자동 머지 조건
+#  - patch 업데이트: 모든 의존성 자동 머지
+#  - minor 업데이트: devDependencies / GitHub Actions 만 자동 머지
+#  - major 업데이트: 자동 머지 안 함 (라벨 + 코멘트로 수동 검토 요청)
+# 자동 머지는 필수 상태 검사(Node CI)가 통과해야 실제로 병합된다. (Settings > General > Allow auto-merge 필요)
+name: Dependabot Auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable auto-merge (patch, or minor for dev/actions)
+        if: >-
+          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+          (steps.meta.outputs.update-type == 'version-update:semver-minor' &&
+            (steps.meta.outputs.dependency-type == 'direct:development' ||
+             steps.meta.outputs.package-ecosystem == 'github_actions'))
+        run: |
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Flag major updates for manual review
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: |
+          gh pr edit "$PR_URL" --add-label "needs-review"
+          gh pr comment "$PR_URL" --body "메이저 업데이트(${{ steps.meta.outputs.dependency-names }})는 자동 머지 대상이 아닙니다. 변경 로그를 확인한 뒤 수동으로 머지해 주세요."
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

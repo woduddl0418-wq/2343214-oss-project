@@ -1,0 +1,82 @@
+# 12주차: Shift-Left 테스트 자동화
+#  - Jest 단위 테스트 + 커버리지 80% 임계치 (미달 시 실패)
+#  - Playwright E2E, 실패 시 스크린샷/트레이스 아티팩트 저장
+name: Node CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force_e2e_failure:
+        description: "E2E 실패 시나리오 실행 (스크린샷 아티팩트 확인용)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests + coverage (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Jest (coverage threshold 80%)
+        run: npm run test:ci
+      - name: Coverage summary
+        if: always() && matrix.node == 22
+        run: |
+          node -e '
+            const s = require("./coverage/coverage-summary.json").total;
+            const row = k => `| ${k} | ${s[k].pct}% | ${s[k].covered}/${s[k].total} |`;
+            console.log(["### 🧪 Coverage", "| 항목 | 커버리지 | covered/total |", "|---|---|---|",
+              ...["statements","branches","functions","lines"].map(row)].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.node == 22
+        with:
+          name: coverage-report
+          path: coverage/
+
+  e2e:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run E2E
+        run: npm run test:e2e
+        env:
+          CI: "true"
+          E2E_FORCE_FAIL: ${{ inputs.force_e2e_failure && '1' || '' }}
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure-screenshots
+          path: test-results/
+          retention-days: 14
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

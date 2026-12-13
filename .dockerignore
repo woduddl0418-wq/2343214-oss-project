@@ -1,0 +1,14 @@
+node_modules
+coverage
+dist
+test-results
+playwright-report
+.git
+.github
+e2e
+tests
+experiments
+metrics
+docs
+scripts
+*.md

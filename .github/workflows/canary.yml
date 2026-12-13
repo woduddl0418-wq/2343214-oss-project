@@ -1,0 +1,109 @@
+# 11주차(선택): Canary 1% -> 10% -> 50% -> 100% 롤아웃 + 헬스체크 기반 자동 롤백
+#  job 1 simulate : 로컬 stable/canary 서버로 정상/장애 두 시나리오를 검증하고 로그를 아티팩트로 저장 (항상 실행)
+#  job 2 cloudrun : GCP 시크릿이 있으면 Cloud Run 트래픽 분할로 실제 canary 롤아웃 수행
+name: Canary rollout
+
+on:
+  workflow_dispatch:
+    inputs:
+      inject_failure:
+        description: "Cloud Run canary 에 장애 주입 (SIMULATE_UNHEALTHY=true) 하여 롤백 검증"
+        type: boolean
+        default: false
+  pull_request:
+    paths: ["rollout/**", "scripts/node/canary-rollout.js", ".github/workflows/canary.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Scenario 1 - healthy canary is promoted to 100%
+        run: node scripts/node/canary-rollout.js --out rollout-logs/healthy.json | tee rollout-logs-healthy.txt
+      - name: Scenario 2 - failure at 50% triggers automatic rollback
+        run: EXPECT_ROLLBACK=1 node scripts/node/canary-rollout.js --fail-at 50 --out rollout-logs/rollback-at-50.json | tee rollout-logs-rollback.txt
+      - name: Summary
+        run: |
+          { echo "### 🐤 Canary simulation"; echo '```'; cat rollout-logs-healthy.txt rollout-logs-rollback.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canary-rollout-logs
+          path: |
+            rollout-logs/
+            rollout-logs-*.txt
+
+  cloudrun:
+    if: github.event_name == 'workflow_dispatch'
+    needs: simulate
+    runs-on: ubuntu-latest
+    env:
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION || 'asia-northeast3' }}
+      SERVICE: studyflow
+    steps:
+      - name: Check configuration
+        id: check
+        run: |
+          if [ -z "$GCP_SA_KEY" ] || [ -z "$PROJECT_ID" ]; then
+            echo "::notice::GCP 시크릿이 없어 Cloud Run canary 를 건너뜁니다 (시뮬레이션 결과는 simulate job 참고)"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.enabled == 'true'
+      - uses: google-github-actions/auth@v2
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+        if: steps.check.outputs.enabled == 'true'
+      - name: Deploy canary revision with 0% traffic
+        if: steps.check.outputs.enabled == 'true'
+        id: canary
+        run: |
+          STABLE=$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.traffic[0].revisionName)')
+          IMAGE=$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(spec.template.spec.containers[0].image)')
+          gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --no-traffic --tag canary \
+            --update-env-vars "APP_VERSION=canary-${GITHUB_SHA::7},SIMULATE_UNHEALTHY=${{ inputs.inject_failure }}"
+          CANARY=$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.latestCreatedRevisionName)')
+          CANARY_URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.traffic.filter(tag=canary).url)' | head -n1)
+          echo "stable=$STABLE" >> "$GITHUB_OUTPUT"
+          echo "canary=$CANARY" >> "$GITHUB_OUTPUT"
+          echo "url=$CANARY_URL" >> "$GITHUB_OUTPUT"
+      - name: Progressive rollout 1 -> 10 -> 50 -> 100
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          STABLE="${{ steps.canary.outputs.stable }}"
+          CANARY="${{ steps.canary.outputs.canary }}"
+          URL="${{ steps.canary.outputs.url }}"
+          for P in 1 10 50 100; do
+            if [ "$P" = "100" ]; then
+              gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-revisions "$CANARY=100"
+            else
+              gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-revisions "$CANARY=$P,$STABLE=$((100-P))"
+            fi
+            FAIL=0
+            for i in 1 2 3 4 5; do
+              CODE=$(curl -s -o /dev/null -w '%{http_code}' "$URL/healthz")
+              [ "$CODE" = "200" ] || FAIL=$((FAIL+1))
+              sleep 5
+            done
+            echo "[canary] ${P}% -> health failures: ${FAIL}/5" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$FAIL" -ge 2 ]; then
+              echo "::error::헬스체크 실패 - $STABLE 로 자동 롤백"
+              gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-revisions "$STABLE=100"
+              echo "[canary] ROLLBACK -> $STABLE=100%" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          done
+          echo "[canary] PROMOTED $CANARY to 100%" >> "$GITHUB_STEP_SUMMARY"

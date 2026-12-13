@@ -1,0 +1,132 @@
+# 10주차: GCP Cloud Run 컨테이너 배포 자동화 + 헬스체크 + 모니터링
+# 필요한 Secrets / Variables (Settings > Secrets and variables > Actions)
+#   secrets.GCP_SA_KEY      : 서비스 계정 JSON 키 (roles: Cloud Run Admin, Artifact Registry Writer,
+#                             Service Account User, Monitoring Editor)
+#   vars.GCP_PROJECT_ID     : GCP 프로젝트 ID
+#   vars.GCP_REGION         : (선택) 기본 asia-northeast3 (서울)
+# 시크릿이 없으면 배포 단계는 건너뛰고 안내 메시지만 남긴다.
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "public/**", "config/**", "Dockerfile", "package*.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudrun-production
+  cancel-in-progress: false
+
+env:
+  SERVICE: studyflow
+  REGION: ${{ vars.GCP_REGION || 'asia-northeast3' }}
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+    steps:
+      - name: Check configuration
+        id: check
+        run: |
+          if [ -z "$GCP_SA_KEY" ] || [ -z "$PROJECT_ID" ]; then
+            echo "::notice::GCP_SA_KEY / GCP_PROJECT_ID 가 없어 Cloud Run 배포를 건너뜁니다. docs/week10-deployment.md 참고"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.enabled == 'true'
+
+      - uses: google-github-actions/auth@v2
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+        if: steps.check.outputs.enabled == 'true'
+
+      - name: Build & push image to Artifact Registry
+        if: steps.check.outputs.enabled == 'true'
+        id: image
+        run: |
+          REPO="${REGION}-docker.pkg.dev/${PROJECT_ID}/studyflow"
+          gcloud artifacts repositories describe studyflow --location "$REGION" >/dev/null 2>&1 || \
+            gcloud artifacts repositories create studyflow --repository-format=docker --location "$REGION"
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          VERSION=$(node -p "require('./package.json').version")
+          IMAGE="${REPO}/${SERVICE}:${GITHUB_SHA::7}"
+          docker build --build-arg APP_VERSION="$VERSION" -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Remember current revision (for rollback)
+        if: steps.check.outputs.enabled == 'true'
+        id: prev
+        run: |
+          PREV=$(gcloud run services describe "$SERVICE" --region "$REGION" \
+            --format='value(status.traffic[0].revisionName)' 2>/dev/null || true)
+          echo "revision=$PREV" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        if: steps.check.outputs.enabled == 'true'
+        id: deploy
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --image "${{ steps.image.outputs.image }}" \
+            --region "$REGION" \
+            --allow-unauthenticated \
+            --port 3000 \
+            --min-instances 0 --max-instances 3 \
+            --set-env-vars "FF_DARK_MODE=false" \
+            --startup-probe "httpGet.path=/healthz,periodSeconds=5,failureThreshold=6" \
+            --liveness-probe "httpGet.path=/healthz,periodSeconds=30"
+          URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Post-deploy health check (auto rollback on failure)
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          URL="${{ steps.deploy.outputs.url }}"
+          for i in $(seq 1 10); do
+            if curl -fsS "$URL/healthz"; then echo; echo "✅ healthy"; exit 0; fi
+            sleep 6
+          done
+          echo "::error::헬스체크 실패 - 이전 리비전으로 롤백합니다"
+          if [ -n "${{ steps.prev.outputs.revision }}" ]; then
+            gcloud run services update-traffic "$SERVICE" --region "$REGION" \
+              --to-revisions "${{ steps.prev.outputs.revision }}=100"
+          fi
+          exit 1
+
+      - name: Monitoring - Cloud Monitoring uptime check
+        if: steps.check.outputs.enabled == 'true'
+        continue-on-error: true
+        run: |
+          HOST=$(echo "${{ steps.deploy.outputs.url }}" | sed 's#https://##')
+          if ! gcloud monitoring uptime list-configs --format='value(displayName)' | grep -q '^studyflow-healthz$'; then
+            gcloud monitoring uptime create studyflow-healthz \
+              --resource-type=uptime-url \
+              --resource-labels=host="$HOST",project_id="$PROJECT_ID" \
+              --path=/healthz --protocol=https --period=5 --timeout=10
+          fi
+
+      - name: Summary
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          {
+            echo "### 🚀 Cloud Run 배포 완료"
+            echo "- URL: ${{ steps.deploy.outputs.url }}"
+            echo "- Health: ${{ steps.deploy.outputs.url }}/healthz"
+            echo "- Metrics: ${{ steps.deploy.outputs.url }}/metrics"
+            echo "- Image: \`${{ steps.image.outputs.image }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

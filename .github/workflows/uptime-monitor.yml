@@ -1,0 +1,52 @@
+# 10주차: 외부 헬스체크 모니터링 (GitHub Actions cron)
+# 30분마다 프런트엔드(GitHub Pages)와 백엔드(Cloud Run, vars.CLOUD_RUN_URL 설정 시)를 점검하고
+# 실패하면 incident 라벨 이슈를 자동 생성, 복구되면 자동으로 닫는다.
+name: Uptime monitor
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PAGES_URL: https://woduddl0418-wq.github.io/2343214-oss-project/
+      API_URL: ${{ vars.CLOUD_RUN_URL }}
+    steps:
+      - name: Probe endpoints
+        id: probe
+        run: |
+          FAILED=""
+          check() {
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$1" || echo 000)
+            echo "| $1 | $CODE |" >> "$GITHUB_STEP_SUMMARY"
+            [ "$CODE" = "200" ] || FAILED="$FAILED $1($CODE)"
+          }
+          echo "| endpoint | status |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          check "$PAGES_URL"
+          [ -n "$API_URL" ] && check "$API_URL/healthz"
+          echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
+
+      - name: Open or close incident
+        run: |
+          gh label create incident --color D93F0B 2>/dev/null || true
+          OPEN=$(gh issue list --label incident --state open --json number --jq '.[0].number')
+          if [ -n "${{ steps.probe.outputs.failed }}" ]; then
+            if [ -z "$OPEN" ]; then
+              gh issue create --label incident --title "🚨 헬스체크 실패" \
+                --body "실패 엔드포인트:${{ steps.probe.outputs.failed }}"
+            else
+              gh issue comment "$OPEN" --body "여전히 실패:${{ steps.probe.outputs.failed }}"
+            fi
+            exit 1
+          elif [ -n "$OPEN" ]; then
+            gh issue close "$OPEN" --comment "✅ 모든 엔드포인트 정상 복구"
+          fi

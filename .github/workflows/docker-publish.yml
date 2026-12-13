@@ -1,0 +1,92 @@
+# 9주차: Docker 이미지 자동 빌드/푸시(GHCR) + 컨테이너 로컬 실행 검증
+name: Docker build & push
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/woduddl0418-wq/studyflow
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: ver
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.ver.outputs.version }},enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=sha,format=short
+            type=ref,event=pr
+
+      - name: Build (and push on main)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: APP_VERSION=${{ steps.ver.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Local run verification (container smoke test)
+        run: |
+          TAG=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
+          docker run -d --name studyflow -p 3000:3000 -e FF_DARK_MODE=true "$TAG"
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3000/healthz; then break; fi
+            sleep 1
+          done
+          echo
+          curl -fsS http://localhost:3000/healthz | grep '"status":"ok"'
+          curl -fsS -X POST http://localhost:3000/api/tasks \
+            -H 'Content-Type: application/json' \
+            -d '{"title":"docker smoke","subject":"OSS","dueDate":"2026-12-13"}'
+          echo
+          curl -fsS http://localhost:3000/api/tasks | grep 'docker smoke'
+          curl -fsS "http://localhost:3000/api/flags?user=beta-tester-1" | grep '"dark_mode":{"value":true,"reason":"env_override"}'
+          docker inspect --format '{{.State.Health.Status}}' studyflow || true
+          docker logs studyflow
+          docker rm -f studyflow
+
+      - name: Summary
+        if: github.event_name != 'pull_request'
+        run: |
+          {
+            echo "### 🐳 Image pushed"
+            echo '```'
+            echo "${{ steps.meta.outputs.tags }}"
+            echo '```'
+            echo "로컬 실행: \`docker run -p 3000:3000 ${{ env.IMAGE }}:latest\` → http://localhost:3000"
+          } >> "$GITHUB_STEP_SUMMARY"

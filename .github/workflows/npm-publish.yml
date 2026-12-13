@@ -1,0 +1,64 @@
+# 9주차: GitHub Packages(npm) 배포 + 버전 업데이트 (1.0.0 -> 1.0.1)
+# 사용법: Actions > "Publish npm package" > Run workflow
+#   1회차 bump=none  -> 현재 버전(1.0.0) 배포
+#   2회차 bump=patch -> 1.0.1 로 올리고 태그(v1.0.1) 생성 후 배포
+name: Publish npm package
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "버전 증가 방식"
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@woduddl0418-wq"
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Bump version (${{ inputs.bump }})
+        if: github.event_name == 'workflow_dispatch' && inputs.bump != 'none'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm version ${{ inputs.bump }} -m "chore(release): v%s"
+          git push origin HEAD:${{ github.ref_name }} --follow-tags
+
+      - name: Publish to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summary
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          {
+            echo "### 📦 @woduddl0418-wq/studyflow@${VERSION} published"
+            echo ""
+            echo '```bash'
+            echo "npm install @woduddl0418-wq/studyflow@${VERSION} --registry=https://npm.pkg.github.com"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

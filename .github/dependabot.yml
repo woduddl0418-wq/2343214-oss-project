@@ -1,0 +1,52 @@
+# 9주차: Dependabot 정책 (스케줄 / 그룹 / 라벨)
+# 자동 머지 조건은 .github/workflows/dependabot-auto-merge.yml 참고
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "npm"]
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(dev-deps)"
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types: ["minor", "patch"]
+      production-dependencies:
+        dependency-type: production
+        update-types: ["patch"]
+    ignore:
+      # 메이저 업데이트는 그룹에서 제외하고 개별 PR 로 받아 수동 검토
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+      timezone: Asia/Seoul
+    labels: ["dependencies", "github-actions"]
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Seoul
+    labels: ["dependencies", "docker"]
+
+  - package-ecosystem: pip
+    directory: "/.github"
+    schedule:
+      interval: monthly
+      timezone: Asia/Seoul
+    labels: ["dependencies", "python"]
