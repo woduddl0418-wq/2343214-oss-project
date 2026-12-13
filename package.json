@@ -1,6 +1,6 @@
 {
   "name": "@woduddl0418-wq/studyflow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "StudyFlow - 대학생 과제 관리 웹서비스 (핵심 로직, Feature Flag, A/B 테스트 라이브러리 포함)",
   "main": "src/index.js",
   "files": [
