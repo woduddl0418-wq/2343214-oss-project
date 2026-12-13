@@ -1,0 +1,96 @@
+[
+  {
+    "id": "P01", "userId": "persona-freshman-jiwoo", "name": "김지우", "profile": "19세 1학년 신입생, 교양 6과목, 과제 관리 경험 없음, 카카오톡 알림에 의존",
+    "goal": "처음 받은 과제들을 놓치지 않기",
+    "scenario": [
+      { "action": "create", "title": "글쓰기와 소통 에세이", "subject": "글쓰기", "dueInDays": 2 },
+      { "action": "create", "title": "대학영어 단어시험 준비", "subject": "대학영어", "dueInDays": 5 },
+      { "action": "create", "title": "컴퓨팅사고 실습 3", "subject": "컴퓨팅사고", "dueInDays": 1 },
+      { "action": "complete", "index": 2 }
+    ]
+  },
+  {
+    "id": "P02", "userId": "persona-senior-minjun", "name": "박민준", "profile": "25세 4학년 취업준비생, 졸업작품 + 자격증 + 자소서 병행",
+    "goal": "학교 과제와 취업 준비 일정을 한 화면에서 우선순위대로 보기",
+    "scenario": [
+      { "action": "create", "title": "캡스톤 중간발표 자료", "subject": "캡스톤디자인", "dueInDays": 3 },
+      { "action": "create", "title": "정보처리기사 실기 모의고사", "subject": "자격증", "dueInDays": 10 },
+      { "action": "create", "title": "A사 자기소개서", "subject": "취업", "dueInDays": 1 },
+      { "action": "complete", "index": 2 },
+      { "action": "complete", "index": 0 }
+    ]
+  },
+  {
+    "id": "P03", "userId": "persona-grad-seoyeon", "name": "이서연", "profile": "27세 석사과정, 논문 작업 + 조교 업무, 장기 과제 위주",
+    "goal": "몇 주짜리 장기 과제를 단계별로 쪼개 관리",
+    "scenario": [
+      { "action": "create", "title": "논문 2장 초고", "subject": "연구", "dueInDays": 21 },
+      { "action": "create", "title": "학부 과제 채점", "subject": "조교", "dueInDays": 4 },
+      { "action": "complete", "index": 1 }
+    ]
+  },
+  {
+    "id": "P04", "userId": "beta-tester-1", "name": "최하은", "profile": "22세 3학년, 경영+컴공 복수전공, 주 18시간 아르바이트, 베타 테스터",
+    "goal": "과목이 많아도 과목별로 묶어서 빠르게 확인",
+    "scenario": [
+      { "action": "create", "title": "마케팅원론 팀 보고서", "subject": "마케팅원론", "dueInDays": 2 },
+      { "action": "create", "title": "자료구조 과제 4", "subject": "자료구조", "dueInDays": 3 },
+      { "action": "create", "title": "회계원리 퀴즈", "subject": "회계원리", "dueInDays": 6 },
+      { "action": "create", "title": "운영체제 실습", "subject": "운영체제", "dueInDays": 8 },
+      { "action": "complete", "index": 0 }
+    ]
+  },
+  {
+    "id": "P05", "userId": "persona-screenreader-dohyun", "name": "정도현", "profile": "23세 2학년, 저시력으로 화면낭독기(NVDA) 사용",
+    "goal": "키보드와 화면낭독기만으로 과제 등록/완료",
+    "scenario": [
+      { "action": "create", "title": "사회학개론 리딩 요약", "subject": "사회학", "dueInDays": 4 },
+      { "action": "complete", "index": 0 }
+    ]
+  },
+  {
+    "id": "P06", "userId": "persona-intl-linh", "name": "응우옌 린", "profile": "24세 베트남 교환학생, 한국어 중급, 영어 선호",
+    "goal": "한국어 과제 공지를 옮겨 적고 마감만 확실히 지키기",
+    "scenario": [
+      { "action": "create", "title": "Korean Culture report", "subject": "한국문화", "dueInDays": 7 },
+      { "action": "create", "title": "", "subject": "한국어", "dueInDays": 2, "expectError": true },
+      { "action": "create", "title": "한국어 발표 준비", "subject": "한국어", "dueInDays": 2 }
+    ]
+  },
+  {
+    "id": "P07", "userId": "persona-night-sangho", "name": "한상호", "profile": "35세 야간대학 재직자, 회사 PC와 휴대폰을 오가며 사용",
+    "goal": "출퇴근 중 휴대폰으로 확인하고 회사 PC에서 이어서 관리",
+    "scenario": [
+      { "action": "create", "title": "생산관리 사례분석", "subject": "생산관리", "dueInDays": 6 },
+      { "action": "create", "title": "경영통계 과제", "subject": "경영통계", "dueInDays": -1 }
+    ]
+  },
+  {
+    "id": "P08", "userId": "professor", "name": "윤교수(조교 역할)", "profile": "45세 교수, 수업 운영자 관점에서 학생용 도구를 평가",
+    "goal": "학생들이 마감 관리를 잘 하는지, 과제 목록을 내보내 공유할 수 있는지",
+    "scenario": [
+      { "action": "create", "title": "중간고사 채점", "subject": "오픈소스SW", "dueInDays": 3 },
+      { "action": "flags" }
+    ]
+  },
+  {
+    "id": "P09", "userId": "persona-teamlead-yuna", "name": "강유나", "profile": "21세 2학년, 팀플 3개의 팀장, 노션/구글캘린더 헤비 유저",
+    "goal": "팀원 과제까지 한눈에, 기존 캘린더와 연동",
+    "scenario": [
+      { "action": "create", "title": "팀플A 역할분담", "subject": "창업과혁신", "dueInDays": 1 },
+      { "action": "create", "title": "팀플B 발표 리허설", "subject": "프레젠테이션", "dueInDays": 4 },
+      { "action": "create", "title": "팀플C 최종보고서", "subject": "SW공학", "dueInDays": 9 },
+      { "action": "complete", "index": 0 },
+      { "action": "delete", "index": 1 }
+    ]
+  },
+  {
+    "id": "P10", "userId": "persona-procrastinator-jun", "name": "오준", "profile": "20세 2학년, 미루는 습관, 게임화·보상 동기에 반응",
+    "goal": "마감 직전 몰아치기를 줄이고 미리 끝내는 습관 만들기",
+    "scenario": [
+      { "action": "create", "title": "미적분 문제풀이", "subject": "미적분", "dueInDays": 0 },
+      { "action": "create", "title": "물리실험 보고서", "subject": "일반물리", "dueInDays": -2 },
+      { "action": "complete", "index": 0 }
+    ]
+  }
+]

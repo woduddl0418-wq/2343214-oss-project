@@ -1,0 +1,428 @@
+{
+  "today": "2026-12-13",
+  "results": [
+    {
+      "id": "P01",
+      "userId": "persona-freshman-jiwoo",
+      "variant": "A",
+      "flagsOn": [
+        "deadline_reminder"
+      ],
+      "steps": [
+        {
+          "action": "create",
+          "title": "글쓰기와 소통 에세이",
+          "subject": "글쓰기",
+          "dueInDays": 2,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "대학영어 단어시험 준비",
+          "subject": "대학영어",
+          "dueInDays": 5,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "컴퓨팅사고 실습 3",
+          "subject": "컴퓨팅사고",
+          "dueInDays": 1,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 2,
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 3,
+        "completionRate": 33.3,
+        "overdue": 0,
+        "dueWithin3Days": 1
+      }
+    },
+    {
+      "id": "P02",
+      "userId": "persona-senior-minjun",
+      "variant": "B",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "steps": [
+        {
+          "action": "create",
+          "title": "캡스톤 중간발표 자료",
+          "subject": "캡스톤디자인",
+          "dueInDays": 3,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "정보처리기사 실기 모의고사",
+          "subject": "자격증",
+          "dueInDays": 10,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "A사 자기소개서",
+          "subject": "취업",
+          "dueInDays": 1,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 2,
+          "status": 200,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 0,
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 3,
+        "completionRate": 66.7,
+        "overdue": 0,
+        "dueWithin3Days": 0
+      }
+    },
+    {
+      "id": "P03",
+      "userId": "persona-grad-seoyeon",
+      "variant": "A",
+      "flagsOn": [],
+      "steps": [
+        {
+          "action": "create",
+          "title": "논문 2장 초고",
+          "subject": "연구",
+          "dueInDays": 21,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "학부 과제 채점",
+          "subject": "조교",
+          "dueInDays": 4,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 1,
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 2,
+        "completionRate": 50,
+        "overdue": 0,
+        "dueWithin3Days": 0
+      }
+    },
+    {
+      "id": "P04",
+      "userId": "beta-tester-1",
+      "variant": "A",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "steps": [
+        {
+          "action": "create",
+          "title": "마케팅원론 팀 보고서",
+          "subject": "마케팅원론",
+          "dueInDays": 2,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "자료구조 과제 4",
+          "subject": "자료구조",
+          "dueInDays": 3,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "회계원리 퀴즈",
+          "subject": "회계원리",
+          "dueInDays": 6,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "운영체제 실습",
+          "subject": "운영체제",
+          "dueInDays": 8,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 0,
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 4,
+        "completionRate": 25,
+        "overdue": 0,
+        "dueWithin3Days": 1
+      }
+    },
+    {
+      "id": "P05",
+      "userId": "persona-screenreader-dohyun",
+      "variant": "A",
+      "flagsOn": [
+        "deadline_reminder"
+      ],
+      "steps": [
+        {
+          "action": "create",
+          "title": "사회학개론 리딩 요약",
+          "subject": "사회학",
+          "dueInDays": 4,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 0,
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 1,
+        "completionRate": 100,
+        "overdue": 0,
+        "dueWithin3Days": 0
+      }
+    },
+    {
+      "id": "P06",
+      "userId": "persona-intl-linh",
+      "variant": "B",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "steps": [
+        {
+          "action": "create",
+          "title": "Korean Culture report",
+          "subject": "한국문화",
+          "dueInDays": 7,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "",
+          "subject": "한국어",
+          "dueInDays": 2,
+          "expectError": true,
+          "status": 400,
+          "ok": true,
+          "error": "title is required"
+        },
+        {
+          "action": "create",
+          "title": "한국어 발표 준비",
+          "subject": "한국어",
+          "dueInDays": 2,
+          "status": 201,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 2,
+        "completionRate": 0,
+        "overdue": 0,
+        "dueWithin3Days": 1
+      }
+    },
+    {
+      "id": "P07",
+      "userId": "persona-night-sangho",
+      "variant": "A",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "steps": [
+        {
+          "action": "create",
+          "title": "생산관리 사례분석",
+          "subject": "생산관리",
+          "dueInDays": 6,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "경영통계 과제",
+          "subject": "경영통계",
+          "dueInDays": -1,
+          "status": 201,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 2,
+        "completionRate": 0,
+        "overdue": 1,
+        "dueWithin3Days": 0
+      }
+    },
+    {
+      "id": "P08",
+      "userId": "professor",
+      "variant": "B",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "steps": [
+        {
+          "action": "create",
+          "title": "중간고사 채점",
+          "subject": "오픈소스SW",
+          "dueInDays": 3,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "flags",
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 1,
+        "completionRate": 0,
+        "overdue": 0,
+        "dueWithin3Days": 1
+      }
+    },
+    {
+      "id": "P09",
+      "userId": "persona-teamlead-yuna",
+      "variant": "B",
+      "flagsOn": [],
+      "steps": [
+        {
+          "action": "create",
+          "title": "팀플A 역할분담",
+          "subject": "창업과혁신",
+          "dueInDays": 1,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "팀플B 발표 리허설",
+          "subject": "프레젠테이션",
+          "dueInDays": 4,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "팀플C 최종보고서",
+          "subject": "SW공학",
+          "dueInDays": 9,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 0,
+          "status": 200,
+          "ok": true
+        },
+        {
+          "action": "delete",
+          "index": 1,
+          "status": 204,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 2,
+        "completionRate": 50,
+        "overdue": 0,
+        "dueWithin3Days": 0
+      }
+    },
+    {
+      "id": "P10",
+      "userId": "persona-procrastinator-jun",
+      "variant": "A",
+      "flagsOn": [],
+      "steps": [
+        {
+          "action": "create",
+          "title": "미적분 문제풀이",
+          "subject": "미적분",
+          "dueInDays": 0,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "create",
+          "title": "물리실험 보고서",
+          "subject": "일반물리",
+          "dueInDays": -2,
+          "status": 201,
+          "ok": true
+        },
+        {
+          "action": "complete",
+          "index": 0,
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "allStepsPassed": true,
+      "finalState": {
+        "tasks": 2,
+        "completionRate": 50,
+        "overdue": 1,
+        "dueWithin3Days": 0
+      }
+    }
+  ]
+}

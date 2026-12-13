@@ -1,0 +1,306 @@
+{
+  "generatedBy": "Claude Opus 5.5 (LLM persona simulation)",
+  "generatedAt": "2026-12-13",
+  "method": "각 페르소나의 프로필·목표와 scenario-results.json(실제 API 실행 결과)을 프롬프트로 주고, 해당 페르소나가 되어 StudyFlow를 평가하도록 함. 프롬프트 템플릿은 scripts/node/persona-feedback.js 참고.",
+  "feedback": [
+    {
+      "id": "P01",
+      "name": "김지우",
+      "userId": "persona-freshman-jiwoo",
+      "profile": "19세 1학년 신입생, 교양 6과목, 과제 관리 경험 없음, 카카오톡 알림에 의존",
+      "variantSeen": "A",
+      "flagsOn": [
+        "deadline_reminder"
+      ],
+      "ratings": {
+        "usefulness": 4,
+        "easeOfUse": 3,
+        "npsScore": 7
+      },
+      "liked": [
+        "D-day 표시가 직관적이라 '내일까지'인지 바로 보임",
+        "등록 폼이 한 줄이라 처음 써도 헷갈리지 않음",
+        "3일 이내 마감 배너 덕분에 컴퓨팅사고 실습을 먼저 끝냄"
+      ],
+      "painPoints": [
+        "앱을 열어야만 마감을 알 수 있음 — 카톡처럼 알림이 와야 실제로 안 놓칠 것 같음",
+        "과목을 매번 직접 타이핑해야 해서 오타가 나면 다른 과목으로 갈라짐"
+      ],
+      "featureRequests": [
+        "마감 하루 전 푸시/카카오 알림",
+        "한 번 입력한 과목은 드롭다운으로 선택"
+      ],
+      "quote": "마감 순으로 쭉 보이는 건 좋은데, 제가 앱을 안 열면 소용이 없잖아요. 알림만 오면 매일 쓸 것 같아요.",
+      "variantReaction": "리스트(A)만 봤지만 과제가 적을 때는 충분히 깔끔함"
+    },
+    {
+      "id": "P02",
+      "name": "박민준",
+      "userId": "persona-senior-minjun",
+      "profile": "25세 4학년 취업준비생, 졸업작품 + 자격증 + 자소서 병행",
+      "variantSeen": "B",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "ratings": {
+        "usefulness": 4,
+        "easeOfUse": 4,
+        "npsScore": 8
+      },
+      "liked": [
+        "카드형 대시보드(B)에서 D-1 자소서가 크게 보여서 우선순위 판단이 빨랐음",
+        "완료율 진행바가 동기부여가 됨",
+        "완료한 항목이 아래로 내려가 남은 일만 집중 가능"
+      ],
+      "painPoints": [
+        "'자격증', '취업'처럼 학교 과목이 아닌 일정도 과목 칸에 억지로 넣어야 함",
+        "우선순위(중요도)를 따로 지정할 수 없어 마감일만으로 정렬됨"
+      ],
+      "featureRequests": [
+        "카테고리(학업/취업/개인) 구분",
+        "중요도 태그와 중요도+마감 혼합 정렬"
+      ],
+      "quote": "카드에서 D-1이 크게 박혀 있으니까 자소서부터 쓰게 되더라고요. 취준생한테는 학업 말고 다른 일정도 같이 넣을 수 있으면 좋겠어요.",
+      "variantReaction": "B 카드형이 리스트보다 한눈에 들어온다고 명확히 선호"
+    },
+    {
+      "id": "P03",
+      "name": "이서연",
+      "userId": "persona-grad-seoyeon",
+      "profile": "27세 석사과정, 논문 작업 + 조교 업무, 장기 과제 위주",
+      "variantSeen": "A",
+      "flagsOn": [],
+      "ratings": {
+        "usefulness": 3,
+        "easeOfUse": 4,
+        "npsScore": 5
+      },
+      "liked": [
+        "화면이 가볍고 빨라서 조교 업무 체크용으로는 쓸만함",
+        "채점 같은 짧은 일은 등록-완료가 몇 초면 끝남"
+      ],
+      "painPoints": [
+        "21일짜리 논문 초고 같은 장기 과제를 단계로 쪼갤 수 없음 — D-21만 보이고 진행 상황이 0/100 둘 중 하나",
+        "상태가 todo/done만 체크박스로 보이고 '진행 중' 상태를 UI에서 지정할 수 없음"
+      ],
+      "featureRequests": [
+        "하위 작업(체크리스트)과 과제별 진행률",
+        "in_progress 상태를 UI에서 선택"
+      ],
+      "quote": "학부 과제용으로는 충분한데, 대학원 과제는 몇 주짜리라서 쪼개서 관리할 수 없으면 결국 노션으로 돌아갈 것 같아요.",
+      "variantReaction": "A 리스트 — 장기 과제에는 레이아웃보다 하위 작업 기능이 더 중요하다고 응답"
+    },
+    {
+      "id": "P04",
+      "name": "최하은",
+      "userId": "beta-tester-1",
+      "profile": "22세 3학년, 경영+컴공 복수전공, 주 18시간 아르바이트, 베타 테스터",
+      "variantSeen": "A",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "ratings": {
+        "usefulness": 5,
+        "easeOfUse": 4,
+        "npsScore": 9
+      },
+      "liked": [
+        "과목별 그룹 보기(subject_grouping)가 복수전공생에게 딱 필요한 기능",
+        "3일 이내 배너가 알바 가기 전 체크용으로 유용",
+        "마감 지난 과제가 빨간 D+로 구분됨"
+      ],
+      "painPoints": [
+        "그룹 보기에서 과목 그룹을 접거나 순서를 바꿀 수 없음",
+        "과목이 4개 이상이면 스크롤이 길어짐"
+      ],
+      "featureRequests": [
+        "과목 그룹 접기/펼치기",
+        "전공별(경영/컴공) 상위 그룹"
+      ],
+      "quote": "과목별로 묶여 보이는 게 진짜 좋아요. 경영이랑 컴공 과제가 섞이면 머리가 아픈데 이건 바로 구분돼요.",
+      "variantReaction": "A 리스트였지만 그룹 보기 플래그가 켜져 있어 만족도 높음"
+    },
+    {
+      "id": "P05",
+      "name": "정도현",
+      "userId": "persona-screenreader-dohyun",
+      "profile": "23세 2학년, 저시력으로 화면낭독기(NVDA) 사용",
+      "variantSeen": "A",
+      "flagsOn": [
+        "deadline_reminder"
+      ],
+      "ratings": {
+        "usefulness": 2,
+        "easeOfUse": 2,
+        "npsScore": 4
+      },
+      "liked": [
+        "체크박스에 '과제명 완료'라는 aria-label이 있어서 무엇을 완료하는지 읽어 줌",
+        "Tab 순서가 제목→과목→날짜→추가로 자연스러움"
+      ],
+      "painPoints": [
+        "입력칸에 <label> 없이 placeholder만 있어 값을 입력하면 무엇을 입력하는 칸인지 다시 읽어 주지 않음",
+        "'삭제' 버튼이 전부 같은 이름이라 어떤 과제를 지우는지 알 수 없음",
+        "과제 추가 후 목록이 갱신돼도 화면낭독기에 알림(aria-live)이 없음",
+        "마감 초과를 빨간색으로만 강조 — 저시력 사용자는 대비가 부족"
+      ],
+      "featureRequests": [
+        "모든 입력에 label 연결, 삭제 버튼에 '과제명 삭제' aria-label",
+        "목록/완료율 변경을 aria-live 로 안내",
+        "고대비 모드(다크 모드 플래그와 함께)"
+      ],
+      "quote": "체크박스는 잘 읽어 주는데 삭제 버튼이 다 '삭제'라서 무서워서 못 누르겠어요. 라벨만 제대로 붙어도 혼자 쓸 수 있을 것 같아요.",
+      "variantReaction": "A 리스트 — 카드형(B)은 그리드라서 화면낭독기 탐색 순서가 더 복잡할 것 같다고 우려"
+    },
+    {
+      "id": "P06",
+      "name": "응우옌 린",
+      "userId": "persona-intl-linh",
+      "profile": "24세 베트남 교환학생, 한국어 중급, 영어 선호",
+      "variantSeen": "B",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "ratings": {
+        "usefulness": 3,
+        "easeOfUse": 3,
+        "npsScore": 6
+      },
+      "liked": [
+        "카드형(B) 화면에서 숫자(D-2, D-7)가 커서 한국어를 다 못 읽어도 마감은 이해됨",
+        "입력 항목이 3개뿐이라 간단함"
+      ],
+      "painPoints": [
+        "제목을 비우고 추가했더니 'title is required'라는 영어 오류가 나와서 화면의 한국어와 섞여 혼란스러움",
+        "UI 전체가 한국어만 지원 — 영어 전환 없음",
+        "날짜 입력 형식이 브라우저마다 다르게 보임"
+      ],
+      "featureRequests": [
+        "영어/한국어 UI 전환",
+        "오류 메시지 현지화"
+      ],
+      "quote": "D-day 숫자는 언어 몰라도 알 수 있어서 좋아요. 그런데 에러가 갑자기 영어로 나오고 나머지는 한국어라서 앱이 고장 난 줄 알았어요.",
+      "variantReaction": "B 카드형 선호 — 큰 숫자 중심이라 언어 장벽이 낮음"
+    },
+    {
+      "id": "P07",
+      "name": "한상호",
+      "userId": "persona-night-sangho",
+      "profile": "35세 야간대학 재직자, 회사 PC와 휴대폰을 오가며 사용",
+      "variantSeen": "A",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "ratings": {
+        "usefulness": 2,
+        "easeOfUse": 3,
+        "npsScore": 3
+      },
+      "liked": [
+        "회사 PC에서 설치 없이 브라우저로 바로 열림",
+        "마감 지난 경영통계 과제가 D+1 빨간색으로 표시되어 바로 인지"
+      ],
+      "painPoints": [
+        "로그인이 없어 휴대폰에서 등록한 과제가 회사 PC에 보이지 않음(브라우저/기기별 저장)",
+        "모바일에서 폼이 세로로 길어지고 버튼이 작음",
+        "마감이 지난 과제를 따로 모아 보는 화면이 없음"
+      ],
+      "featureRequests": [
+        "계정 로그인과 기기 간 동기화",
+        "지난 마감(overdue) 모아보기"
+      ],
+      "quote": "출근길에 폰으로 넣은 과제가 회사에서 안 보이면 저 같은 직장인은 못 써요. 동기화가 1순위입니다.",
+      "variantReaction": "A 리스트 — 레이아웃보다 동기화가 더 시급하다고 응답"
+    },
+    {
+      "id": "P08",
+      "name": "윤교수",
+      "userId": "professor",
+      "profile": "45세 교수, 수업 운영자 관점에서 학생용 도구를 평가",
+      "variantSeen": "B",
+      "flagsOn": [
+        "deadline_reminder",
+        "subject_grouping"
+      ],
+      "ratings": {
+        "usefulness": 3,
+        "easeOfUse": 4,
+        "npsScore": 6
+      },
+      "liked": [
+        "학생 입장에서 단순해서 별도 교육 없이 쓸 수 있을 것 같음",
+        "완료율이 보여 학생 스스로 진행 상황을 점검하기 좋음"
+      ],
+      "painPoints": [
+        "CSV 내보내기가 보이지 않음(export_csv 플래그가 킬 스위치로 꺼져 있음) — 수업 운영용으로는 공유 기능이 필요",
+        "강의계획서의 과제 일정을 한 번에 넣을 방법이 없음"
+      ],
+      "featureRequests": [
+        "CSV/ICS 내보내기 및 가져오기",
+        "강의 단위 과제 템플릿 배포"
+      ],
+      "quote": "학생 개인용으로는 괜찮습니다. 다만 제가 과제 일정을 한 번에 배포할 수 있어야 수업에서 권할 수 있겠네요.",
+      "variantReaction": "B 카드형 — 진행률이 보여 학생 지도에 유리하다고 평가"
+    },
+    {
+      "id": "P09",
+      "name": "강유나",
+      "userId": "persona-teamlead-yuna",
+      "profile": "21세 2학년, 팀플 3개의 팀장, 노션/구글캘린더 헤비 유저",
+      "variantSeen": "B",
+      "flagsOn": [],
+      "ratings": {
+        "usefulness": 3,
+        "easeOfUse": 4,
+        "npsScore": 6
+      },
+      "liked": [
+        "카드형(B)으로 팀플 3개 마감이 나란히 보여서 비교가 쉬움",
+        "삭제가 즉시 반영되어 깔끔함"
+      ],
+      "painPoints": [
+        "팀원과 과제를 공유하거나 담당자를 지정할 수 없음",
+        "구글 캘린더/노션과 연동이 안 돼서 일정을 두 번 입력해야 함",
+        "삭제 시 확인 창이 없어 실수로 지울 뻔함"
+      ],
+      "featureRequests": [
+        "팀 공유 링크와 담당자 지정",
+        "구글 캘린더(ICS) 연동",
+        "삭제 확인 및 실행 취소"
+      ],
+      "quote": "혼자 쓰기엔 깔끔한데 팀장 입장에선 팀원들이랑 같이 볼 수 없으면 결국 노션에 다시 적게 돼요.",
+      "variantReaction": "B 카드형 선호 — 리스트보다 프로젝트 보드 느낌"
+    },
+    {
+      "id": "P10",
+      "name": "오준",
+      "userId": "persona-procrastinator-jun",
+      "profile": "20세 2학년, 미루는 습관, 게임화·보상 동기에 반응",
+      "variantSeen": "A",
+      "flagsOn": [],
+      "ratings": {
+        "usefulness": 3,
+        "easeOfUse": 4,
+        "npsScore": 7
+      },
+      "liked": [
+        "오늘 마감(D-Day)과 지난 마감(D+2)이 확실히 구분돼 경각심이 생김",
+        "체크하면 완료율이 바로 올라가서 소소한 성취감"
+      ],
+      "painPoints": [
+        "미루는 습관을 바꿀 장치가 없음 — 그냥 목록일 뿐",
+        "이미 늦은 과제를 어떻게 처리할지(늦은 제출 등) 표시가 없음"
+      ],
+      "featureRequests": [
+        "연속 완료 스트릭, 배지 같은 게임화 요소",
+        "마감 며칠 전 '미리 시작하기' 리마인드"
+      ],
+      "quote": "완료율 올라가는 건 기분 좋은데, 솔직히 저는 보상이 있어야 미리 해요. 스트릭 같은 게 있으면 좋겠어요.",
+      "variantReaction": "A 리스트 — 진행률 카드(B)를 보여주자 '이게 더 동기부여 될 듯'이라고 응답"
+    }
+  ]
+}

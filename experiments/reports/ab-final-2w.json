@@ -1,0 +1,243 @@
+{
+  "period": {
+    "from": "2026-11-29",
+    "to": "2026-12-12"
+  },
+  "totalEvents": 9446,
+  "variants": {
+    "A": {
+      "users": 295,
+      "tasksCreated": 1687,
+      "tasksCompleted": 1112,
+      "completedPerUser": 3.769,
+      "createdPerUser": 5.719,
+      "taskCompletionRate": 0.659,
+      "usersWithCompletion": 270,
+      "d7Eligible": 189,
+      "d7Retained": 146
+    },
+    "B": {
+      "users": 305,
+      "tasksCreated": 1884,
+      "tasksCompleted": 1372,
+      "completedPerUser": 4.498,
+      "createdPerUser": 6.177,
+      "taskCompletionRate": 0.728,
+      "usersWithCompletion": 289,
+      "d7Eligible": 212,
+      "d7Retained": 160
+    }
+  },
+  "tests": {
+    "primary_completedPerUser": {
+      "liftPercent": 19.3,
+      "diff": 0.729,
+      "z": 2.68,
+      "p": 0.0074,
+      "ci95": [
+        0.196,
+        1.262
+      ]
+    },
+    "activation_usersWithCompletion": {
+      "diffPp": 3.23,
+      "z": 1.567,
+      "p": 0.1171
+    },
+    "retention_d7": {
+      "A": 0.772,
+      "B": 0.755,
+      "diffPp": -1.78,
+      "p": 0.6761
+    },
+    "srm": {
+      "chi2": 0.167,
+      "p": 0.6831,
+      "ok": true
+    }
+  },
+  "daily": [
+    {
+      "day": "2026-11-29",
+      "A": {
+        "active": 20,
+        "created": 37,
+        "completed": 9
+      },
+      "B": {
+        "active": 34,
+        "created": 61,
+        "completed": 19
+      }
+    },
+    {
+      "day": "2026-11-30",
+      "A": {
+        "active": 42,
+        "created": 80,
+        "completed": 30
+      },
+      "B": {
+        "active": 46,
+        "created": 90,
+        "completed": 42
+      }
+    },
+    {
+      "day": "2026-12-01",
+      "A": {
+        "active": 49,
+        "created": 86,
+        "completed": 45
+      },
+      "B": {
+        "active": 61,
+        "created": 85,
+        "completed": 43
+      }
+    },
+    {
+      "day": "2026-12-02",
+      "A": {
+        "active": 44,
+        "created": 58,
+        "completed": 29
+      },
+      "B": {
+        "active": 71,
+        "created": 106,
+        "completed": 55
+      }
+    },
+    {
+      "day": "2026-12-03",
+      "A": {
+        "active": 79,
+        "created": 123,
+        "completed": 56
+      },
+      "B": {
+        "active": 81,
+        "created": 114,
+        "completed": 74
+      }
+    },
+    {
+      "day": "2026-12-04",
+      "A": {
+        "active": 92,
+        "created": 128,
+        "completed": 71
+      },
+      "B": {
+        "active": 101,
+        "created": 139,
+        "completed": 97
+      }
+    },
+    {
+      "day": "2026-12-05",
+      "A": {
+        "active": 98,
+        "created": 132,
+        "completed": 71
+      },
+      "B": {
+        "active": 118,
+        "created": 170,
+        "completed": 100
+      }
+    },
+    {
+      "day": "2026-12-06",
+      "A": {
+        "active": 116,
+        "created": 158,
+        "completed": 92
+      },
+      "B": {
+        "active": 140,
+        "created": 184,
+        "completed": 134
+      }
+    },
+    {
+      "day": "2026-12-07",
+      "A": {
+        "active": 141,
+        "created": 178,
+        "completed": 122
+      },
+      "B": {
+        "active": 160,
+        "created": 186,
+        "completed": 149
+      }
+    },
+    {
+      "day": "2026-12-08",
+      "A": {
+        "active": 150,
+        "created": 202,
+        "completed": 135
+      },
+      "B": {
+        "active": 167,
+        "created": 203,
+        "completed": 149
+      }
+    },
+    {
+      "day": "2026-12-09",
+      "A": {
+        "active": 119,
+        "created": 135,
+        "completed": 120
+      },
+      "B": {
+        "active": 127,
+        "created": 140,
+        "completed": 122
+      }
+    },
+    {
+      "day": "2026-12-10",
+      "A": {
+        "active": 136,
+        "created": 142,
+        "completed": 136
+      },
+      "B": {
+        "active": 134,
+        "created": 124,
+        "completed": 135
+      }
+    },
+    {
+      "day": "2026-12-11",
+      "A": {
+        "active": 107,
+        "created": 108,
+        "completed": 102
+      },
+      "B": {
+        "active": 134,
+        "created": 149,
+        "completed": 124
+      }
+    },
+    {
+      "day": "2026-12-12",
+      "A": {
+        "active": 105,
+        "created": 120,
+        "completed": 94
+      },
+      "B": {
+        "active": 119,
+        "created": 133,
+        "completed": 129
+      }
+    }
+  ]
+}
