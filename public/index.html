@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StudyFlow · 대학생 과제 관리</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>StudyFlow</h1>
+    <p class="sub">과목별 과제와 마감일을 한곳에서</p>
+  </header>
+
+  <main>
+    <div id="reminder" class="reminder" data-testid="deadline-reminder" hidden></div>
+
+    <section class="card">
+      <h2>과제 등록</h2>
+      <form id="task-form" data-testid="task-form">
+        <input id="title" name="title" placeholder="과제 제목" required data-testid="input-title" />
+        <input id="subject" name="subject" placeholder="과목" required data-testid="input-subject" />
+        <input id="dueDate" name="dueDate" type="date" required data-testid="input-due" />
+        <button type="submit" data-testid="add-task">추가</button>
+      </form>
+      <p id="form-error" class="error" role="alert"></p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>내 과제</h2>
+        <span class="rate">완료율 <strong id="rate" data-testid="completion-rate">0%</strong></span>
+        <button id="export" class="ghost" hidden data-testid="export-csv">CSV 내보내기</button>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <div id="tasks" data-testid="task-list"></div>
+    </section>
+
+    <details class="card debug">
+      <summary>실험 정보 (Feature Flag / A·B)</summary>
+      <pre id="debug" data-testid="debug"></pre>
+    </details>
+  </main>
+
+  <footer>v<span id="version"></span> · <span id="mode"></span></footer>
+
+  <script src="config.js"></script>
+  <script src="studyflow-lib.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
