@@ -1,0 +1,52 @@
+# 13주차(선택): experiments/backlog.json 을 GitHub Issues 실험 백로그로 동기화
+# vars.EXPERIMENT_PROJECT_URL + secrets.PROJECT_TOKEN(classic PAT: project, repo) 이 있으면
+# GitHub Projects 보드에도 자동 추가한다.
+name: Experiment backlog sync
+
+on:
+  push:
+    branches: [main]
+    paths: ["experiments/backlog.json"]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PROJECT_URL: ${{ vars.EXPERIMENT_PROJECT_URL }}
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create labels
+        run: |
+          for l in experiment "exp:backlog" "exp:running" "exp:done"; do
+            gh label create "$l" --color 5319E7 2>/dev/null || true
+          done
+      - name: Upsert issues
+        run: |
+          jq -c '.[]' experiments/backlog.json | while read -r exp; do
+            KEY=$(echo "$exp" | jq -r .key)
+            TITLE="[$KEY] $(echo "$exp" | jq -r .title)"
+            STATUS=$(echo "$exp" | jq -r .status)
+            BODY=$(echo "$exp" | jq -r '"## 가설\n\(.hypothesis)\n\n- 핵심 지표: `\(.metric)`\n- Feature Flag: `\(.flag)`\n- 상태: **\(.status)**\n\n_experiments/backlog.json 에서 자동 동기화_"')
+            NUMBER=$(gh issue list --label experiment --state all --search "\"[$KEY]\" in:title" --json number --jq '.[0].number')
+            if [ -z "$NUMBER" ]; then
+              URL=$(gh issue create --title "$TITLE" --label experiment --label "exp:$STATUS" --body "$BODY")
+              echo "created $URL"
+              if [ -n "$PROJECT_URL" ] && [ -n "$PROJECT_TOKEN" ]; then
+                GH_TOKEN="$PROJECT_TOKEN" gh project item-add "$(basename "$PROJECT_URL")" \
+                  --owner "${{ github.repository_owner }}" --url "$URL" || true
+              fi
+            else
+              gh issue edit "$NUMBER" --title "$TITLE" --body "$BODY" \
+                --remove-label "exp:backlog" --remove-label "exp:running" --remove-label "exp:done" 2>/dev/null || true
+              gh issue edit "$NUMBER" --add-label "exp:$STATUS"
+              [ "$STATUS" = "done" ] && gh issue close "$NUMBER" 2>/dev/null || true
+              echo "updated #$NUMBER"
+            fi
+          done

@@ -1,0 +1,12 @@
+[
+  { "key": "EXP-01", "title": "대시보드 레이아웃 A/B (리스트 vs 진행률 카드)", "status": "done",
+    "hypothesis": "진행률 카드 + D-day 강조(B)는 사용자당 완료 과제 수를 10% 이상 늘린다", "metric": "task_completed_per_user", "flag": "dashboard_layout" },
+  { "key": "EXP-02", "title": "마감 리마인더 배너 25% 롤아웃 효과", "status": "running",
+    "hypothesis": "D-3 배너 노출 사용자는 마감 초과(overdue) 과제 비율이 낮다", "metric": "overdue_rate", "flag": "deadline_reminder" },
+  { "key": "EXP-03", "title": "과목별 그룹 보기 50% 롤아웃", "status": "running",
+    "hypothesis": "과목 4개 이상 사용자에게 그룹 보기는 과제 탐색 시간을 줄이고 리텐션을 높인다", "metric": "retention_d7", "flag": "subject_grouping" },
+  { "key": "EXP-04", "title": "마감 하루 전 알림(웹 푸시) MVP", "status": "backlog",
+    "hypothesis": "알림을 받은 사용자는 D7 리텐션이 5%p 이상 높다 (페르소나 P01, P10 요청)", "metric": "retention_d7", "flag": "push_reminder" },
+  { "key": "EXP-05", "title": "로그인 + 기기 간 동기화 수요 검증 (Fake door)", "status": "backlog",
+    "hypothesis": "'다른 기기에서 보기' 버튼 클릭률이 15% 이상이면 동기화 개발 가치가 있다 (P07)", "metric": "fake_door_ctr", "flag": "sync_fake_door" }
+]

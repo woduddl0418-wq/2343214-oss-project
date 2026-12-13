@@ -1,0 +1,73 @@
+# 13주차(선택): 실험 지표 수집 + 주간 리포트 자동화
+# 매주 월요일 09:00(KST) 지난 7일 데이터를 분석해 리포트를 커밋하고 이슈로 게시한다.
+# 데이터 소스: 운영 서버 /api/events 수집분(vars.CLOUD_RUN_URL) 이 있으면 그것을, 없으면 저장소의 실험 데이터 사용
+name: Experiment weekly report
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "시작일 (YYYY-MM-DD, 비우면 7일 전)"
+        required: false
+      to:
+        description: "종료일 (YYYY-MM-DD, 비우면 어제)"
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      API_URL: ${{ vars.CLOUD_RUN_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect metrics (events)
+        id: data
+        run: |
+          FILE=experiments/data/ab-dashboard-layout-2w.jsonl
+          if [ -n "$API_URL" ] && curl -fsS "$API_URL/api/events" -o /tmp/live.json; then
+            node -e 'const e=require("/tmp/live.json");require("fs").writeFileSync("experiments/data/events-live.jsonl",e.map(x=>JSON.stringify(x)).join("\n")+"\n")'
+            FILE=experiments/data/events-live.jsonl
+          fi
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Analyze
+        id: analyze
+        run: |
+          TO="${{ inputs.to }}"; FROM="${{ inputs.from }}"
+          if [ -z "$TO" ]; then
+            # 저장소 데이터는 실험 기간 마지막 주를 사용
+            if [ "${{ steps.data.outputs.file }}" = "experiments/data/ab-dashboard-layout-2w.jsonl" ]; then TO=2026-12-12; else TO=$(TZ=Asia/Seoul date -d yesterday +%F); fi
+          fi
+          [ -z "$FROM" ] && FROM=$(date -d "$TO -6 days" +%F)
+          WEEK=$(date -d "$TO" +%G-W%V)
+          node scripts/node/analyze-experiment.js --in "${{ steps.data.outputs.file }}" \
+            --from "$FROM" --to "$TO" --out "experiments/reports/weekly-$WEEK" \
+            --title "주간 실험 리포트 $WEEK ($FROM ~ $TO)"
+          echo "week=$WEEK" >> "$GITHUB_OUTPUT"
+          cat "experiments/reports/weekly-$WEEK.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/reports
+          git diff --cached --quiet || git commit -m "docs(experiment): weekly report ${{ steps.analyze.outputs.week }}"
+          git push || true
+
+      - name: Post issue
+        run: |
+          gh label create experiment-report --color 0E8A16 2>/dev/null || true
+          gh issue create --label experiment-report \
+            --title "📊 주간 실험 리포트 ${{ steps.analyze.outputs.week }}" \
+            --body-file "experiments/reports/weekly-${{ steps.analyze.outputs.week }}.md"

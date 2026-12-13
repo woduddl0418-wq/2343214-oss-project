@@ -1,0 +1,27 @@
+name: 🧪 실험 (Lean Startup)
+description: 가설 기반 실험 백로그 항목
+title: "[EXP] "
+labels: ["experiment"]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: 가설
+      description: "우리는 [대상]이 [변경]을 하면 [지표]가 [얼마나] 변할 것이라 믿는다"
+    validations:
+      required: true
+  - type: input
+    id: metric
+    attributes:
+      label: 핵심 지표 (Primary metric)
+    validations:
+      required: true
+  - type: input
+    id: flag
+    attributes:
+      label: Feature Flag / 실험 키
+  - type: textarea
+    id: criteria
+    attributes:
+      label: 성공 기준 & 기간
+      value: "- 기간: 2주\n- 성공: p<0.05 이고 lift ≥ 10%\n- 가드레일: D7 리텐션 하락 없음"

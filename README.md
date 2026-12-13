@@ -1,4 +1,32 @@
 # oss-project
+
+## 🚀 9~13주차 과제 (StudyFlow 앱 + DevOps 자동화)
+
+| 주차 | 주제 | 문서 | 주요 파일 |
+|---|---|---|---|
+| 9 | GitHub Packages · Docker · 의존성 보안 | [docs/week09](docs/week09-packages-security.md) | `npm-publish.yml`, `docker-publish.yml`, `dependabot.yml`, `dependabot-auto-merge.yml`, `security-scan.yml` |
+| 10 | 멀티 플랫폼 배포 (Pages + PR 프리뷰, Cloud Run) | [docs/week10](docs/week10-deployment.md) | `pages.yml`, `deploy-cloudrun.yml`, `uptime-monitor.yml`, `Dockerfile` |
+| 11 | Feature Flags · A/B · Canary | [docs/week11](docs/week11-feature-flags.md) | `config/feature-flags.json`, `src/flags`, `src/experiments`, `rollout/`, `canary.yml` |
+| 12 | Shift-Left 테스트 (Jest 80%, TDD, E2E, 레거시) | [docs/week12](docs/week12-shift-left-testing.md) | `tests/unit`, `e2e`, `node-ci.yml`, `tests/test_metrics_*.py` |
+| 13 | Lean Startup 실험 운영 | [docs/week13](docs/week13-lean-startup.md) · [결정 기록](docs/lean-startup/decision-2026-12-13.md) | `experiments/`, `experiment-*.yml` |
+
+### 빠른 실행
+```bash
+npm ci
+npm start                     # http://localhost:3000  (/?user=beta-tester-1 로 대상 사용자 플래그 확인)
+npm run test:ci               # Jest + 커버리지 80% 임계치
+npx playwright install chromium && npm run test:e2e
+npm run canary:simulate -- --fail-at 50   # canary 자동 롤백 시나리오
+npm run experiment:analyze    # 2주 A/B 분석 리포트
+docker run -p 3000:3000 ghcr.io/woduddl0418-wq/studyflow:latest
+```
+
+### 처음 한 번 해야 하는 저장소 설정
+1. **Settings → Pages**: Source = *Deploy from a branch*, Branch = `gh-pages` / root (첫 `Frontend deploy` 실행 후)
+2. **Settings → General**: *Allow auto-merge* 체크 (Dependabot 자동 머지)
+3. **Actions → Publish npm package** 를 `bump=none`(1.0.0) → `bump=patch`(1.0.1) 순서로 실행
+4. (선택) Secrets: `SNYK_TOKEN`, `GCP_SA_KEY` / Variables: `GCP_PROJECT_ID`, `CLOUD_RUN_URL`
+
 # 대학생 과제 관리 웹사이트
 
 ## 1. 프로젝트의 목적
@@ -14,8 +42,8 @@
 
 ## 4. 기술 스택
 - 프론트엔드: HTML, CSS, JavaScript
-- 백엔드: Java, Spring Boot
-- 데이터베이스: MySQL (기본 기능 구현 후 연동)
+- 백엔드: Node.js (내장 http 모듈, 9주차부터 구현) — 초기 계획: Java, Spring Boot
+- 데이터 저장: JSON 파일 (MySQL 연동은 향후 계획)
 - 협업 및 형상 관리: Git, GitHub
 - 자동화: GitHub Actions
 
