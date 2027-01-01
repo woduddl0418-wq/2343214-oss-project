@@ -21,7 +21,7 @@ jobs:
       PROJECT_URL: ${{ vars.EXPERIMENT_PROJECT_URL }}
       PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Create labels
         run: |
           for l in experiment "exp:backlog" "exp:running" "exp:done"; do
